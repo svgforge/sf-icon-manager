@@ -14,7 +14,7 @@ automatically — update it by hand before tagging:
 3. Bump the `Version:` header in `sf-icon-manager.php` and the `Stable tag:` in `readme.txt`.
 
 The workflow `.github/workflows/release.yml` uses:
-- `pnpm/action-setup` + `actions/setup-node` (cache: pnpm) → `pnpm install --frozen-lockfile`
+- `pnpm/setup@v3` (pnpm + Node.js, cached) → `pnpm install --frozen-lockfile`
 - `pnpm run build` → production-ready `build/`
 - `10up/action-wordpress-plugin-deploy@stable` → commit to wp.org SVN (trunk + tag)
 - `softprops/action-gh-release@v2` → GitHub release with the generated ZIP
