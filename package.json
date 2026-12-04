@@ -45,7 +45,8 @@
 		"@wordpress/components": "^45.1.0",
 		"@wordpress/data": "^11.3.0",
 		"@wordpress/element": "^10.3.0",
-		"@wordpress/i18n": "^7.3.0"
+		"@wordpress/i18n": "^7.3.0",
+		"gsap": "^3.15.1"
 	},
 	"devDependencies": {
 		"@types/react": "^19.3.3",

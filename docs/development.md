@@ -37,7 +37,7 @@ The block's pure logic (size presets, color detection) is covered by Jest unit t
 pnpm test-unit-js
 ```
 
-Test files live next to the source (`src/block/*.test.ts`).
+Test files live next to the source (`src/blocks/svg-icon/*.test.ts`).
 
 ## Translations
 
@@ -60,18 +60,20 @@ sf-icon-manager/
 │   ├── sprite.php         Sprite option and sprite file helpers
 │   ├── icon.php           Icon template helpers (sfim_get_icon() for themes)
 │   ├── short-url.php      Short URL (/i.svg) rewrite and serving
-│   ├── block/             Block source code
-│   │   ├── block.json     Block metadata (apiVersion 3)
-│   │   ├── index.tsx      registerBlockType (TypeScript)
-│   │   ├── edit.tsx       Editor component (React, TypeScript)
-│   │   ├── render.php     Frontend rendering (dynamic)
-│   │   ├── editor.css     Editor styles
-│   │   ├── style.css      Frontend styles
-│   │   └── icon.svg       Block icon
+│   ├── blocks/            One folder per block
+│   │   ├── svg-icon/      SVG Icon block (layout below)
+│   │   │   ├── block.json Block metadata (apiVersion 3)
+│   │   │   ├── index.tsx  registerBlockType (TypeScript)
+│   │   │   ├── edit.tsx   Editor component (React, TypeScript)
+│   │   │   ├── render.php Frontend rendering (dynamic)
+│   │   │   ├── editor.css Editor styles
+│   │   │   ├── style.css  Frontend styles
+│   │   │   └── icon.svg   Block icon
+│   │   └── svg-morph/     SVG Morph block (same layout)
 │   ├── ambient.d.ts       Ambient type declarations (*.svg, *.css)
 │   ├── global.d.ts        Window augmentation
 │   └── types/             Manual type shims for untyped WP packages
-├── build/block/           Generated (do not commit): index.js/css, block.json, render.php
+├── build/blocks/svg-icon/ Generated (do not commit): index.js/css, block.json, render.php
 ├── eslint.config.js       ESLint flat config (extends WP default)
 ├── tsconfig.json          TypeScript configuration (noEmit, strict)
 ├── package.json           pnpm scripts & @wordpress/* packages

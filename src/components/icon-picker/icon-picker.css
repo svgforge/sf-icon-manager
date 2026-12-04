@@ -1,10 +1,10 @@
-.svg-icon__picker {
+.sfim-picker {
 	padding: 8px;
 	width: 360px;
 	max-width: calc(100vw - 32px);
 }
 
-.svg-icon__modal .svg-icon__picker {
+.sfim-picker-modal .sfim-picker {
 	width: 100%;
 	max-width: 100%;
 	padding: 0;
@@ -16,16 +16,16 @@
  * the toolbar would stick 4px below the top and leave a see-through strip.
  * Removing the padding lets it stick flush; its own padding keeps the spacing.
  */
-.svg-icon__modal .components-modal__content {
+.sfim-picker-modal .components-modal__content {
 	padding-top: 0;
 }
 
 /* WordPress only colours the header border once the content is scrolled. */
-.svg-icon__modal .components-modal__header {
+.sfim-picker-modal .components-modal__header {
 	border-bottom-color: #dbdbdb;
 }
 
-.svg-icon__picker-toolbar {
+.sfim-picker__toolbar {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -37,19 +37,19 @@
 	background: #fff;
 }
 
-.svg-icon__group-select {
+.sfim-picker__group-select {
 	flex: 1;
 	min-width: 0;
 	margin-bottom: 0;
 }
 
-.svg-icon__picker-list {
+.sfim-picker__list {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(160px, 1fr));
 	gap: 6px;
 }
 
-.svg-icon__picker-item {
+.sfim-picker__item {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -59,22 +59,22 @@
 	padding: 6px 8px;
 }
 
-.svg-icon__picker-item:hover {
+.sfim-picker__item:hover {
 	background: #f6f7f7;
 }
 
-.svg-icon__picker-item--grid {
+.sfim-picker__item--grid {
 	position: relative;
 	justify-content: center;
 	padding: 4px;
 	min-width: 0;
 }
 
-.svg-icon__picker-item--grid:hover {
+.sfim-picker__item--grid:hover {
 	background: #f6f7f7;
 }
 
-.svg-icon__picker-item--grid[data-tip]::after {
+.sfim-picker__item--grid[data-tip]::after {
 	content: attr(data-tip);
 	position: absolute;
 	left: 50%;
@@ -93,26 +93,26 @@
 	z-index: 1;
 }
 
-.svg-icon__picker-item--grid:hover::after {
+.sfim-picker__item--grid:hover::after {
 	opacity: 1;
 }
 
-.svg-icon__picker-icon {
+.sfim-picker__icon {
 	width: 32px;
 	height: 32px;
 	max-width: 100%;
 }
 
-.svg-icon__picker-list--large .svg-icon__picker-icon {
+.sfim-picker__list--large .sfim-picker__icon {
 	width: 64px;
 	height: 64px;
 }
 
-.svg-icon__picker-label {
+.sfim-picker__label {
 	font-size: 12px;
 }
 
-.svg-icon__picker-list--grid {
+.sfim-picker__list--grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
 	gap: 4px;
@@ -122,6 +122,6 @@
 	overflow-x: clip;
 }
 
-.svg-icon__picker-list--grid.svg-icon__picker-list--large {
+.sfim-picker__list--grid.sfim-picker__list--large {
 	grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
 }

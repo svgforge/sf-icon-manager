@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
-import './editor.css';
 import { __ } from '@wordpress/i18n';
 import {
 	InspectorControls,
@@ -11,15 +10,10 @@ import {
 import { useDispatch } from '@wordpress/data';
 import {
 	PanelBody,
-	Modal,
-	Dashicon,
 	ToolbarGroup,
 	ToolbarButton,
 	Popover,
-	SelectControl,
 	TextControl,
-	__experimentalToggleGroupControl as ToggleGroupControl,
-	__experimentalToggleGroupControlOptionIcon as ToggleGroupControlOptionIcon,
 } from '@wordpress/components';
 import type { BlockEditProps } from '@wordpress/blocks';
 import type { CSSProperties, SVGProps } from 'react';
@@ -29,7 +23,11 @@ import {
 	resolveSpacingValue,
 } from './attribute-utils';
 import { toDimensionPresetEntries } from './icon-sizes';
-import { parseSymbols, type SpriteSymbol } from './icon-colors';
+import {
+	useSpriteSymbols,
+	getSpriteUrl,
+	IconPickerModal,
+} from '../../components/icon-picker';
 
 export type IconLibraryAttributes = {
 	symbolId: string;
@@ -60,14 +58,7 @@ export type IconLibraryAttributes = {
 	backgroundColor?: string;
 };
 
-interface SymbolOption {
-	label: string;
-	value: string;
-}
-
-const SPRITE_URL =
-	window.sfimSettings?.spriteUrl ||
-	'/wp-content/plugins/sf-icon-manager/sprite.svg';
+const SPRITE_URL = getSpriteUrl();
 
 export default function Edit( {
 	attributes,
@@ -86,11 +77,9 @@ export default function Edit( {
 		textColor,
 		backgroundColor,
 	} = attributes;
-	const [ symbols, setSymbols ] = useState< SpriteSymbol[] >( [] );
-	const [ error, setError ] = useState( '' );
+	const { symbols, error, reload } = useSpriteSymbols( SPRITE_URL );
 	const [ isLinkPickerOpen, setIsLinkPickerOpen ] = useState( false );
 	const [ isIconPickerOpen, setIsIconPickerOpen ] = useState( false );
-	const [ reload, setReload ] = useState( 0 );
 
 	const dimensionSizes = useSetting( 'dimensions.dimensionSizes' );
 
@@ -108,85 +97,12 @@ export default function Edit( {
 		return map;
 	}, [ dimensionPresets ] );
 
+	// Select the first symbol by default once the sprite has loaded.
 	useEffect( () => {
-		let aborted = false;
-		( async () => {
-			try {
-				const res = await fetch( SPRITE_URL, {
-					credentials: 'same-origin',
-				} );
-				if ( ! res.ok ) {
-					throw new Error( `${ res.status }` );
-				}
-				const text = await res.text();
-				if ( ! aborted ) {
-					const parsed = parseSymbols( text );
-					setSymbols( parsed );
-					if ( ! symbolId && parsed.length > 0 ) {
-						setAttributes( { symbolId: parsed[ 0 ].id } );
-					}
-				}
-			} catch {
-				if ( ! aborted ) {
-					setError(
-						__(
-							'Could not load the icon sprite',
-							'sf-icon-manager'
-						)
-					);
-				}
-			}
-		} )();
-		return () => {
-			aborted = true;
-		};
-	}, [ symbolId, setAttributes, reload ] );
-
-	const options = useMemo< SymbolOption[] >(
-		() => symbols.map( ( s ) => ( { label: s.id, value: s.id } ) ),
-		[ symbols ]
-	);
-
-	const groups = useMemo( () => {
-		const map = new Map< string, SpriteSymbol[] >();
-		symbols.forEach( ( s ) => {
-			const parts = s.id.split( '--' );
-			const group = parts.length > 1 ? parts[ 0 ] : '';
-			if ( ! map.has( group ) ) {
-				map.set( group, [] );
-			}
-			map.get( group )!.push( s );
-		} );
-		return map;
-	}, [ symbols ] );
-
-	const groupOptions = useMemo< SymbolOption[] >( () => {
-		const opts: SymbolOption[] = [
-			{ value: 'all', label: __( 'All', 'sf-icon-manager' ) },
-		];
-		[ ...groups.keys() ]
-			.filter( Boolean )
-			.sort()
-			.forEach( ( g ) => {
-				opts.push( { value: g, label: g } );
-			} );
-		return opts;
-	}, [ groups ] );
-
-	const [ activeGroup, setActiveGroup ] = useState( 'all' );
-	const [ view, setView ] = useState< 'grid' | 'list' >( 'grid' );
-	const [ iconSize, setIconSize ] = useState< 'normal' | 'large' >(
-		'normal'
-	);
-
-	const filteredOptions = useMemo< SymbolOption[] >( () => {
-		if ( activeGroup === 'all' ) {
-			return options;
+		if ( ! symbolId && symbols.length > 0 ) {
+			setAttributes( { symbolId: symbols[ 0 ].id } );
 		}
-		return options.filter( ( o ) =>
-			o.value.startsWith( activeGroup + '--' )
-		);
-	}, [ options, activeGroup ] );
+	}, [ symbolId, symbols, setAttributes ] );
 
 	// rel is computed inline on the anchor to ensure noreferrer/noopener when target is _blank
 
@@ -282,7 +198,7 @@ export default function Edit( {
 				<ToolbarGroup>
 					<ToolbarButton
 						onClick={ () => {
-							setReload( ( t ) => t + 1 );
+							reload();
 							setIsIconPickerOpen( true );
 						} }
 					>
@@ -322,140 +238,13 @@ export default function Edit( {
 				{ /* Colors + Dimensions: standard Gutenberg panels via supports.color / supports.dimensions */ }
 			</InspectorControls>
 
-			{ isIconPickerOpen && (
-				<Modal
-					title={ __( 'Select symbol', 'sf-icon-manager' ) }
-					onRequestClose={ () => setIsIconPickerOpen( false ) }
-					className="svg-icon__modal"
-					size="large"
-				>
-					<div className="svg-icon__picker svg-icon__picker--modal">
-						<div className="svg-icon__picker-toolbar">
-							{ groupOptions.length > 1 && (
-								<SelectControl
-									className="svg-icon__group-select"
-									value={ activeGroup }
-									options={ groupOptions }
-									onChange={ setActiveGroup }
-								/>
-							) }
-							<ToggleGroupControl
-								label={ __( 'View', 'sf-icon-manager' ) }
-								value={ view }
-								hideLabelFromVision
-								isDeselectable
-								onChange={ ( value ) => {
-									if (
-										value === 'grid' ||
-										value === 'list'
-									) {
-										setView( value );
-									}
-								} }
-							>
-								<ToggleGroupControlOptionIcon
-									value="grid"
-									label={ __( 'Grid', 'sf-icon-manager' ) }
-									icon={ <Dashicon icon="grid-view" /> }
-								/>
-								<ToggleGroupControlOptionIcon
-									value="list"
-									label={ __( 'List', 'sf-icon-manager' ) }
-									icon={ <Dashicon icon="list-view" /> }
-								/>
-							</ToggleGroupControl>
-							<ToggleGroupControl
-								label={ __( 'Icon size', 'sf-icon-manager' ) }
-								value={ iconSize }
-								hideLabelFromVision
-								isDeselectable
-								onChange={ ( value ) => {
-									if (
-										value === 'normal' ||
-										value === 'large'
-									) {
-										setIconSize( value );
-									}
-								} }
-							>
-								<ToggleGroupControlOptionIcon
-									value="normal"
-									label={ __( 'Normal', 'sf-icon-manager' ) }
-									icon={ <Dashicon icon="minus" /> }
-								/>
-								<ToggleGroupControlOptionIcon
-									value="large"
-									label={ __( 'Large', 'sf-icon-manager' ) }
-									icon={ <Dashicon icon="plus" /> }
-								/>
-							</ToggleGroupControl>
-						</div>
-						<div
-							className={ `svg-icon__picker-list svg-icon__picker-list--${ view } svg-icon__picker-list--${ iconSize }` }
-						>
-							{ filteredOptions.map( ( opt ) => {
-								if ( view === 'grid' ) {
-									return (
-										<button
-											key={ opt.value }
-											type="button"
-											className="svg-icon__picker-item svg-icon__picker-item--grid"
-											data-tip={ opt.label }
-											onClick={ () => {
-												setAttributes( {
-													symbolId: opt.value,
-												} );
-												setIsIconPickerOpen( false );
-											} }
-										>
-											<svg
-												className="svg-icon__picker-icon"
-												aria-hidden="true"
-											>
-												{ opt.value ? (
-													<use
-														href={ `${ SPRITE_URL }#${ opt.value }` }
-													/>
-												) : null }
-											</svg>
-											<span className="screen-reader-text">
-												{ opt.label }
-											</span>
-										</button>
-									);
-								}
-								return (
-									<button
-										key={ opt.value }
-										type="button"
-										className="svg-icon__picker-item"
-										onClick={ () => {
-											setAttributes( {
-												symbolId: opt.value,
-											} );
-											setIsIconPickerOpen( false );
-										} }
-									>
-										<svg
-											className="svg-icon__picker-icon"
-											aria-hidden="true"
-										>
-											{ opt.value ? (
-												<use
-													href={ `${ SPRITE_URL }#${ opt.value }` }
-												/>
-											) : null }
-										</svg>
-										<span className="svg-icon__picker-label">
-											{ opt.label }
-										</span>
-									</button>
-								);
-							} ) }
-						</div>
-					</div>
-				</Modal>
-			) }
+			<IconPickerModal
+				open={ isIconPickerOpen }
+				spriteUrl={ SPRITE_URL }
+				symbols={ symbols }
+				onSelect={ ( id ) => setAttributes( { symbolId: id } ) }
+				onClose={ () => setIsIconPickerOpen( false ) }
+			/>
 
 			{ isLinkPickerOpen && (
 				<Popover

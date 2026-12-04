@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for the server-side block rendering (src/block/render.php).
+ * Tests for the server-side block rendering (src/blocks/svg-icon/render.php).
  *
  * @package sf-icon-manager
  */

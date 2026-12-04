@@ -53,7 +53,7 @@ if ($symbol_id === '') {
 // Sprite href: short URL, filter, upload or fallback (sfim_get_icon_href()).
 $svg_href = function_exists('sfim_get_icon_href')
     ? esc_url(sfim_get_icon_href($symbol_id))
-    : esc_url(plugins_url('sprite.svg', dirname(__DIR__, 2) . '/sf-icon-manager.php') . '#' . $symbol_id);
+    : esc_url(plugins_url('sprite.svg', dirname(__DIR__, 3) . '/sf-icon-manager.php') . '#' . $symbol_id);
 
 $style = '';
 $style .= 'width:' . esc_attr($width) . ';height:' . esc_attr($height) . ';';

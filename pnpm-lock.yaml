@@ -184,6 +184,9 @@ importers:
       '@wordpress/i18n':
         specifier: ^7.3.0
         version: 7.3.0
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
     devDependencies:
       '@types/react':
         specifier: ^19.3.3
@@ -4130,6 +4133,9 @@ packages:
   gradient-parser@1.2.0:
     resolution: {integrity: sha512-6ABGa9CR7WR/0pAJicBy5SJkiikbFM6kf/JjykwX7x+t+s8ORWVnlbi6FkHeFFb36yWsjUpHqSYrygd7ofEUqA==}
     engines: {node: '>=0.10.0'}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   gzip-size@6.0.0:
     resolution: {integrity: sha512-ax7ZYomf6jqPTQ4+XCpUGyXKHk5WweS+e05MBO4/y3WJ5RkmPXNKvX+bx1behVILVwr6JSQvZAku021CHPXG3Q==}
@@ -11482,6 +11488,8 @@ snapshots:
   graceful-fs@4.2.12: {}
 
   gradient-parser@1.2.0: {}
+
+  gsap@3.15.1: {}
 
   gzip-size@6.0.0:
     dependencies:
