@@ -12,6 +12,7 @@ automatically — update it by hand before tagging:
 1. Add a `## [0.x.0] - YYYY-MM-DD` entry to `CHANGELOG.md` (move the current `[Unreleased]` section).
 2. Add the matching `= 0.x.0 =` block to the `== Changelog ==` section of `readme.txt`.
 3. Bump the `Version:` header in `sf-icon-manager.php` and the `Stable tag:` in `readme.txt`.
+4. Bump `version` in `package.json`.
 
 The workflow `.github/workflows/release.yml` uses:
 - `pnpm/setup@v3` (pnpm + Node.js, cached) → `pnpm install --frozen-lockfile`

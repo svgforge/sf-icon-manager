@@ -5,20 +5,20 @@ Tags: svg, icons, sprite, gutenberg
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.5.0
+Stable tag: 0.6.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-SVG Icon Block: inserts icons from your own sprite via <use>. No frontend PHP, CSS or JS, and one static, cacheable SVG file for all icons.
+SVG Icon and SVG Morph blocks: insert icons from your own sprite via <use> or morph between two symbols. One static, cacheable SVG file for all icons.
 
 == Description ==
 
-The SVG Forge Icon Manager Block loads a central SVG sprite file (by default the bundled `i.svg`), shows all contained `<symbol>` elements in a convenient picker and inserts the selected icon as `<svg><use href="/i.svg#symbol-id">` into your content.
+The SVG Forge Icon Manager blocks load a central SVG sprite file (by default the bundled `i.svg`) and show all contained `<symbol>` elements in a convenient picker. SVG Icon inserts the selected symbol as `<svg><use href="/i.svg#symbol-id">` into your content; SVG Morph animates between two symbols.
 
 = Why another icon plugin? =
 
 * **A W3C standard:** every icon is referenced with the `<use>` element ([SVG 2](https://www.w3.org/TR/SVG2/struct.html#UseElement)). All current browsers support it — no polyfill, no build step.
-* **No frontend cost:** the plugin loads no external CSS or JavaScript. The browser fetches the sprite once and renders every icon from it.
+* **No frontend cost for icons:** the SVG Icon block loads no external CSS or JavaScript. The browser fetches the sprite once and renders every icon from it. SVG Morph adds one view script on pages that use it.
 * **One cacheable file:** a static SVG file, fetched once and reused by every icon on the site.
 * **Full SVG survives:** stroke icons, gradients, `currentColor`, inline styles and custom `viewBox` values. WordPress 7.1's sanitizer allows only `<svg>`, `<path>` and `<polygon>` and breaks most stroke-based sets.
 * **Classic Themes**: You can use php to output icons in your classic theme, `echo sfim_get_icon( 'icon-id' );`
@@ -27,7 +27,7 @@ The SVG Forge Icon Manager Block loads a central SVG sprite file (by default the
 
 Developers who maintain their own sprite file. Every icon must exist as a `<symbol>` in a sprite you build and version — there is no icon manager UI.
 
-WordPress 7.1 ships its own icon system (`wp_register_icon()`, `wp_get_icon()`). That is enough for a few icons registered in PHP. If you run a sprite, use this plugin: no frontend code, and it works on WordPress 6.6 and later.
+WordPress 7.1 ships its own icon system (`wp_register_icon()`, `wp_get_icon()`). That is enough for a few icons registered in PHP. If you run a sprite, use this plugin: no icon registry, no build step, and it works on WordPress 6.6 and later.
 
 = Features =
 
@@ -40,6 +40,8 @@ WordPress 7.1 ships its own icon system (`wp_register_icon()`, `wp_get_icon()`).
 * Icons can be linked (new tab, `rel` including `noopener`/`noreferrer`).
 * Aria-label for screen readers.
 * Fill and stroke colour as well as size per block.
+* SVG Morph block with hover/focus, continuous and viewport triggers.
+* SVG Icon and SVG Morph convert into each other.
 * Server-side rendering with `get_block_wrapper_attributes()`.
 * Alignment, anchor and additional CSS classes.
 * Optional switch to remove the core Icon block (`core/icon`) from the editor.
@@ -153,6 +155,13 @@ With presets the panel shows a slider that moves across the preset sizes, like t
 Development is done on [GitHub](https://github.com/svgforge/sf-icon-manager).
 
 == Changelog ==
+
+= 0.6.0 =
+* New SVG Morph block: morphs between two sprite symbols on hover/focus, continuously, or once on scroll into view.
+* SVG Icon and SVG Morph convert into each other; sprite symbol, link, label and colors are kept.
+* Accessible labels: unlinked icons are announced as images, linked icons put the label on the link.
+* SVG Morph respects prefers-reduced-motion and shows the end icon without animation.
+* SVG Icon keeps its padding and drawing area in themes that set box-sizing: border-box globally.
 
 = 0.5.0 =
 * `sfim_get_icon()` renders a sprite icon as an `<svg><use>` fragment from theme code, for classic themes and custom PHP (size, colors, padding, label, optional link and theme presets).

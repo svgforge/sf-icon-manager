@@ -3,8 +3,7 @@
 /**
  * Hiding WordPress' own Icon block (core/icon) in the editing backend.
  *
- * This is **not** the plugin's icon block (that one lives in src/block). This
- * module only removes core's built-in core/icon block from the backend, so
+ * This module removes core's built-in core/icon block from the backend, so
  * sites that manage a central sprite end up with a single icon block while
  * editing: core/icon takes its icons from WordPress' own icon registry, not
  * from the sprite, so its output cannot be kept consistent with the sprite

@@ -12,5 +12,14 @@ export default defineConfig( {
 	test: {
 		globals: true,
 		environment: 'jsdom',
+		coverage: {
+			reporter: [ 'text' ],
+			thresholds: {
+				statements: 100,
+				branches: 100,
+				functions: 100,
+				lines: 100,
+			},
+		},
 	},
 } );

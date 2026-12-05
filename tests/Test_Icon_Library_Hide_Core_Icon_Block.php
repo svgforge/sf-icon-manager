@@ -3,8 +3,7 @@
 /**
  * Tests for hiding WordPress' own Icon block (core/icon) in the backend.
  *
- * This is deliberately not the plugin's own icon block (src/block); the
- * module under test only removes core/icon from the editing backend.
+ * The module under test removes core/icon from the editing backend.
  *
  * @package sf-icon-manager
  */

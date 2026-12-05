@@ -48,7 +48,7 @@ jobs:
                   cache: true
                   require-lockfile: true
 
-            # Needed so build/block/block.json exists for the block registration in tests.
+            # Needed so build/blocks/*/block.json exists for the block registration in tests.
             - name: Build block
               run: pnpm run build
 
@@ -100,5 +100,5 @@ jobs:
             - name: Typecheck
               run: pnpm run typecheck
 
-            - name: Unit tests (Jest)
-              run: pnpm run test-unit-js
+            - name: Unit tests (Vitest)
+              run: pnpm run test:coverage

@@ -1,0 +1,28 @@
+.svg-morph-editor__icon-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.svg-morph-editor__icon-preview {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	background: #fff;
+	flex: 0 0 auto;
+}
+
+.svg-morph-editor__icon-preview svg {
+	width: 24px;
+	height: 24px;
+	fill: currentcolor;
+}
+
+.svg-morph__preview {
+	line-height: 0;
+}

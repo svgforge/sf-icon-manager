@@ -1,6 +1,6 @@
 {
 	"name": "sf-icon-manager",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"description": "Gutenberg block that inserts SVG icons from a sprite file (ico.svg) via <use> and links them.",
 	"author": "Felix Müller (https://github.com/joeda1)",
 	"license": "MIT",
@@ -35,6 +35,7 @@
 		"lint": "wp-scripts lint-js && wp-scripts lint-style",
 		"typecheck": "tsc --noEmit",
 		"test-unit-js": "wp-scripts test-unit-js",
+		"test:coverage": "wp-scripts test-unit-js --run --coverage --coverage.reporter=text",
 		"check-engines": "wp-scripts check-engines",
 		"plugin-zip": "composer install --no-dev --no-interaction --quiet && wp-scripts plugin-zip && composer install --no-interaction --quiet",
 		"prepare": "husky"
@@ -45,11 +46,13 @@
 		"@wordpress/components": "^45.1.0",
 		"@wordpress/data": "^11.3.0",
 		"@wordpress/element": "^10.3.0",
-		"@wordpress/i18n": "^7.3.0"
+		"@wordpress/i18n": "^7.3.0",
+		"gsap": "^3.15.1"
 	},
 	"devDependencies": {
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
+		"@vitest/coverage-v8": "5.1.2",
 		"@wordpress/scripts": "^37.3.0",
 		"husky": "^9.1.7",
 		"jsdom": "^31.0.1",

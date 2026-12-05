@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       SVG Forge Icon Manager
  * Description:       Gutenberg block that inserts SVG icons from a sprite file (ico.svg) via <use> and links them.
- * Version:           0.5.0
+ * Version:           0.6.0
  * Requires at least: 6.6
  * Requires PHP:      8.3
  * Author:            svgforge
@@ -257,13 +257,168 @@ function sfim_resolve_spacing(string $value): string
 }
 
 /**
- * Registers the block from the block.json in /build/block.
+ * Resolves the width and height an icon block renders with.
+ *
+ * Prefers the standard Dimensions width, falls back to the legacy width
+ * attribute and then to a square 48px icon.
+ *
+ * @param array $attributes Block attributes.
+ * @return array{width: string, height: string}
  */
-function sfim_register_block(): void
+function sfim_block_dimensions(array $attributes): array
 {
-    register_block_type(__DIR__ . '/build/block');
+    $dimensions = isset($attributes['style']['dimensions']) && is_array($attributes['style']['dimensions'])
+        ? $attributes['style']['dimensions']
+        : [];
+
+    $width = '';
+    if (isset($dimensions['width']) && $dimensions['width'] !== '') {
+        $width = sfim_resolve_dimension(sanitize_text_field((string) $dimensions['width']));
+    }
+
+    // Legacy fallback for blocks saved before the standard Dimensions support.
+    if ($width === '') {
+        $width = isset($attributes['width']) ? sanitize_text_field((string) $attributes['width']) : '';
+    }
+    if ($width === '') {
+        $width = '48px';
+    }
+
+    $height = isset($attributes['height']) ? sanitize_text_field((string) $attributes['height']) : '';
+
+    return [
+        'width'  => $width,
+        'height' => $height !== '' ? $height : $width,
+    ];
 }
-add_action('init', 'sfim_register_block');
+
+/**
+ * Builds the color and padding declarations for an icon block.
+ *
+ * Reports whether a text or background color is set so the caller can add the
+ * matching `has-*` classes.
+ *
+ * @param array $attributes Block attributes.
+ * @return array{style: string, has_text_color: bool, has_background: bool}
+ */
+function sfim_block_appearance(array $attributes): array
+{
+    $color = isset($attributes['style']['color']) && is_array($attributes['style']['color'])
+        ? $attributes['style']['color']
+        : [];
+
+    $text_color = isset($color['text'])
+        ? (string) $color['text']
+        : (isset($attributes['textColor']) ? (string) $attributes['textColor'] : '');
+
+    $background_color = isset($color['background'])
+        ? (string) $color['background']
+        : (isset($attributes['backgroundColor']) ? (string) $attributes['backgroundColor'] : '');
+
+    $style = '';
+
+    if ($text_color !== '') {
+        $style .= 'color:' . esc_attr(sfim_resolve_color($text_color)) . ';';
+    }
+
+    if ($background_color !== '') {
+        $style .= 'background-color:' . esc_attr(sfim_resolve_color($background_color)) . ';';
+    }
+
+    $padding = isset($attributes['style']['spacing']['padding']) && is_array($attributes['style']['spacing']['padding'])
+        ? $attributes['style']['spacing']['padding']
+        : [];
+
+    foreach (['top', 'right', 'bottom', 'left'] as $side) {
+        if (isset($padding[$side]) && $padding[$side] !== '') {
+            $style .= 'padding-' . $side . ':' . esc_attr(sfim_resolve_spacing((string) $padding[$side])) . ';';
+        }
+    }
+
+    return [
+        'style'          => $style,
+        'has_text_color' => $text_color !== '',
+        'has_background' => $background_color !== '',
+    ];
+}
+
+/**
+ * Returns the accessibility attributes for the icon markup itself.
+ *
+ * Linked icons hide the icon and put the label on the link. Unlinked icons
+ * carry the label as an image role, or are hidden when they have none.
+ *
+ * @param bool   $linked Whether the icon is wrapped in a link.
+ * @param string $label  Accessible label.
+ * @return string
+ */
+function sfim_icon_aria_attrs(bool $linked, string $label): string
+{
+    if ($linked || $label === '') {
+        return ' aria-hidden="true"';
+    }
+
+    return ' role="img" aria-label="' . esc_attr($label) . '"';
+}
+
+/**
+ * Renders the block wrapper around icon markup, linked when the block has a URL.
+ *
+ * The link always gets noopener/noreferrer when it opens in a new tab.
+ *
+ * @param array  $attributes Block attributes.
+ * @param string $inner      Icon markup.
+ * @param string $class      Block wrapper class.
+ * @param array  $allowed    kses allowlist for the markup.
+ * @return string
+ */
+function sfim_block_link_markup(array $attributes, string $inner, string $class, array $allowed): string
+{
+    $url = isset($attributes['url']) ? esc_url($attributes['url']) : '';
+    $label = isset($attributes['label']) ? (string) $attributes['label'] : '';
+    $rel = isset($attributes['rel']) ? (string) $attributes['rel'] : '';
+    $opens_in_new_tab = ! empty($attributes['opensInNewTab']);
+    $wrapper = get_block_wrapper_attributes(['class' => $class]);
+
+    if ($url === '') {
+        return wp_kses('<div ' . $wrapper . '>' . $inner . '</div>', $allowed);
+    }
+
+    $computed_rel = $rel;
+    if ($opens_in_new_tab) {
+        $parts = preg_split('/\s+/', $rel, -1, PREG_SPLIT_NO_EMPTY);
+        $parts[] = 'noopener';
+        $parts[] = 'noreferrer';
+        $computed_rel = implode(' ', array_unique($parts));
+    }
+
+    $rel_attr = trim($computed_rel) !== '' ? ' rel="' . esc_attr(trim($computed_rel)) . '"' : '';
+    $target = $opens_in_new_tab ? ' target="_blank"' : '';
+    $aria = $label !== '' ? ' aria-label="' . esc_attr($label) . '"' : '';
+
+    return wp_kses(
+        '<a ' . $wrapper . ' href="' . $url . '"' . $target . $rel_attr . $aria . '>' . $inner . '</a>',
+        $allowed,
+    );
+}
+
+/**
+ * Registers every block from its block.json in /build/blocks.
+ *
+ * Each block lives in its own folder under src/blocks/<slug>/, and the build
+ * mirrors that layout, so adding a block needs no change here.
+ */
+function sfim_register_blocks(): void
+{
+    $block_dirs = glob(__DIR__ . '/build/blocks/*', GLOB_ONLYDIR) ?: [];
+
+    foreach ($block_dirs as $block_dir) {
+        if (is_readable($block_dir . '/block.json')) {
+            register_block_type($block_dir);
+        }
+    }
+}
+add_action('init', 'sfim_register_blocks');
 
 /**
  * Returns the kses-allowlist for the SVG markup the block renders.
@@ -313,18 +468,57 @@ function sfim_allowed_svg_kses(): array
 }
 
 /**
+ * Returns the kses-allowlist for the SVG Morph block markup.
+ *
+ * Extends the SVG allowlist with the <svg-morph> web component and the
+ * attributes the render template sets.
+ *
+ * @since 0.6.0
+ * @return array<string, array<string, true>>
+ */
+function sfim_allowed_morph_kses(): array
+{
+    $allowed = sfim_allowed_svg_kses();
+
+    $allowed['svg-morph'] = [
+        'sprite-href' => true,
+        'icons'       => true,
+        'trigger'     => true,
+        'fill'        => true,
+        'width'       => true,
+        'height'      => true,
+        'duration'    => true,
+        'class'       => true,
+        'id'          => true,
+        'style'       => true,
+        'role'        => true,
+        'aria-label'  => true,
+        'aria-hidden' => true,
+    ];
+
+    return $allowed;
+}
+
+/**
  * Provides the sprite URL to the editor as window.sfimSettings.spriteUrl.
  *
- * Runs on enqueue_block_editor_assets so that the editorScript generated by
- * register_block_type (handle: sf-icon-manager-svg-icon-editor-script)
- * is already registered.
+ * Runs on enqueue_block_editor_assets so that the editorScript handles
+ * generated by register_block_type are already registered. Every plugin block
+ * gets the setting, so new blocks need no change here.
  */
 function sfim_editor_assets(): void
 {
-    wp_localize_script(
-        'sf-icon-manager-svg-icon-editor-script',
-        'sfimSettings',
-        ['spriteUrl' => sfim_sprite_url()],
-    );
+    $settings = ['spriteUrl' => sfim_sprite_url()];
+    $block_names = array_keys(WP_Block_Type_Registry::get_instance()->get_all_registered());
+
+    foreach ($block_names as $block_name) {
+        if (str_starts_with($block_name, 'sf-icon-manager/')) {
+            wp_localize_script(
+                generate_block_asset_handle($block_name, 'editorScript'),
+                'sfimSettings',
+                $settings,
+            );
+        }
+    }
 }
 add_action('enqueue_block_editor_assets', 'sfim_editor_assets');
