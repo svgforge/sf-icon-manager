@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-05
+
+### Added
+
+- New `sf-icon-manager/svg-morph` block morphs between two sprite symbols: on hover and keyboard focus, continuously, or once when the icon scrolls into view.
+- SVG Icon and SVG Morph convert into each other; the sprite symbol, link, label and colors are kept.
+- Accessible labels on both blocks: unlinked icons are exposed as images, linked icons put the label on the link.
+
+### Changed
+
+- SVG Morph respects `prefers-reduced-motion: reduce` and shows the end icon without an animation.
+- The SVG Morph sidebar shows start and end icon with separate pickers and previews.
+
+### Fixed
+
+- SVG Icon keeps its padding and drawing area in themes that set `box-sizing: border-box` globally.
+
 ## [0.5.0] - 2026-10-04
 
 ### Added
