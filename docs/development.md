@@ -31,13 +31,14 @@ Defaults can be overridden via environment variables: `WP_TESTS_DB_NAME`, `WP_TE
 
 ### JavaScript unit tests
 
-The block's pure logic (size presets, color detection) is covered by Jest unit tests that run through `wp-scripts` — no browser or E2E runner needed:
+The shared helpers (size presets, color detection, attribute parsing) are covered by Vitest unit tests that run through `wp-scripts` — no browser or E2E runner needed:
 
 ```bash
-pnpm test-unit-js
+pnpm test-unit-js          # single run
+pnpm test:coverage         # single run with a coverage table
 ```
 
-Test files live next to the source (`src/blocks/svg-icon/*.test.ts`).
+Test files live next to the source (`src/blocks/shared/*.test.ts`).
 
 ## Translations
 

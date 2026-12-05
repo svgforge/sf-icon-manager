@@ -1,0 +1,95 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "sf-icon-manager/svg-morph",
+	"version": "0.1.0",
+	"title": "SVG Morph",
+	"category": "widgets",
+	"icon": "format-image",
+	"description": "Morphs between two SVG icons from the plugin sprite using a web component (hover, continuously or viewport).",
+	"keywords": [ "icon", "svg", "morph", "sprite", "animation" ],
+	"textdomain": "sf-icon-manager",
+	"supports": {
+		"html": false,
+		"align": [ "left", "center", "right" ],
+		"anchor": true,
+		"className": true,
+		"color": {
+			"text": true,
+			"background": true,
+			"link": false,
+			"heading": false,
+			"button": false,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"text": true,
+				"background": true
+			}
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true,
+			"__experimentalSkipSerialization": [ "padding" ],
+			"__experimentalDefaultControls": {
+				"margin": true,
+				"padding": false
+			}
+		},
+		"dimensions": {
+			"width": true,
+			"__experimentalSkipSerialization": [ "width" ],
+			"__experimentalDefaultControls": {
+				"width": true
+			}
+		}
+	},
+	"selectors": {
+		"root": ".wp-block-sf-icon-manager-svg-morph svg-morph",
+		"css": ".wp-block-sf-icon-manager-svg-morph",
+		"spacing": {
+			"margin": ".wp-block-sf-icon-manager-svg-morph"
+		}
+	},
+	"attributes": {
+		"symbolId": {
+			"type": "string",
+			"default": ""
+		},
+		"symbolId2": {
+			"type": "string",
+			"default": ""
+		},
+		"action": {
+			"type": "string",
+			"default": "hover"
+		},
+		"url": {
+			"type": "string",
+			"default": ""
+		},
+		"opensInNewTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"rel": {
+			"type": "string",
+			"default": ""
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"width": {
+			"type": "string",
+			"default": "48px"
+		},
+		"height": {
+			"type": "string"
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

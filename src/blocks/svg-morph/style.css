@@ -1,0 +1,17 @@
+.svg-morph {
+	display: block;
+	line-height: 0;
+}
+
+a.svg-morph:hover {
+	opacity: 0.8;
+}
+
+.svg-morph__placeholder {
+	color: #777;
+	font-style: italic;
+}
+
+.svg-morph__error {
+	color: #a00;
+}

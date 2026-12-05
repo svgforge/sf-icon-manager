@@ -1,13 +1,14 @@
 # SVG Forge Icon Manager
 
-Gutenberg plugin that inserts SVG icons from a central SVG sprite file (`ico.svg`) via `<use>` and links them. The sprite file can be uploaded directly from a settings page as an SVG fragment library or [theme override](#override-with-a-filter-recommended-git-versionable).
+Gutenberg plugin that inserts SVG icons from a central SVG sprite file (`ico.svg`) via `<use>` and links them. A second block morphs between two sprite symbols. The sprite file can be uploaded directly from a settings page as an SVG fragment library or [theme override](#override-with-a-filter-recommended-git-versionable).
 
 ## Why another icon plugin?
 
 - **A W3C standard.** Every icon is referenced with the `<use>` element ([SVG 2](https://www.w3.org/TR/SVG2/struct.html#UseElement)). All current browsers support it — no polyfill, no build step.
-- **No frontend cost.** The plugin loads no external CSS or JavaScript. The browser fetches the sprite once and renders every icon from it.
+- **No frontend cost for icons.** The SVG Icon block loads no external CSS or JavaScript. The browser fetches the sprite once and renders every icon from it. Only the SVG Morph block adds a view script, and only on pages that contain it.
 - **One cacheable file.** A static SVG file, fetched once and reused by every icon on the site.
 - **Full SVG survives.** Stroke icons, gradients, `currentColor`, inline styles and custom `viewBox` values. WordPress 7.1's sanitizer allows only `<svg>`, `<path>` and `<polygon>` and breaks most stroke-based sets.
+- **Animate icons.** Morph between two sprite icons on hover, keyboard focus, viewport entry or continuously.
 
 ![SVG Forge Icon Manager](docs/screen.png)
 
@@ -15,7 +16,7 @@ Gutenberg plugin that inserts SVG icons from a central SVG sprite file (`ico.svg
 
 Developers who maintain their own SVG sprite file. Every icon must exist as a `<symbol>` in a sprite you build and version — there is no icon manager UI. The picker then lets you choose icons from that sprite in the editor.
 
-WordPress 7.1 ships its own icon system (`wp_register_icon()`, `wp_get_icon()`). That is enough for a few icons registered in PHP. If you run a sprite, use this plugin: no frontend code, and it works on WordPress 6.6 and later.
+WordPress 7.1 ships its own icon system (`wp_register_icon()`, `wp_get_icon()`). That is enough for a few icons registered in PHP. If you run a sprite, use this plugin: no icon registry, no build step, and it works on WordPress 6.6 and later.
 
 ## Features
 
@@ -28,14 +29,40 @@ WordPress 7.1 ships its own icon system (`wp_register_icon()`, `wp_get_icon()`).
 - Icons can be linked (new tab, `noopener`/`noreferrer`)
 - Aria-label for screen readers
 - Fill and stroke colour as well as size per block
+- Two blocks: SVG Icon and SVG Morph ([block details](#blocks))
 - Server-side rendering with `get_block_wrapper_attributes()`
 - Alignment, anchor and additional CSS classes
 - Optional remove the core Icon block (`core/icon`) from the editor
 - Icon helper for classic themes: `echo sfim_get_icon( 'close', [ 'size' => 20 ] );`
 
+## Blocks
+
+Both blocks share the sprite source, the symbol picker, link settings, the aria label and the standard Color, Background, Padding and Size controls. See [Block settings in theme.json](#block-settings-in-themejson) for theme defaults. Each block can be converted into the other with the block transforms in the toolbar.
+
+### SVG Icon block
+
+Inserts one symbol as `<svg><use href="…#symbol"></use></svg>`. Choose it from the picker in the block toolbar; symbols are grouped by sprite subdirectory. The icon can be linked (new tab, `noopener`/`noreferrer`). An aria label names the icon for screen readers; on a linked icon the label goes on the link and the icon itself is hidden from screen readers.
+
+The `<svg>` is rendered on the server, so the block needs no frontend JavaScript or extra CSS.
+
+### SVG Morph block
+
+Morphs from a start icon into an end icon. Both symbols come from the same sprite. Choose the start icon in the toolbar or the sidebar, and the end icon in the sidebar.
+
+| Trigger | Behavior |
+| --- | --- |
+| Hover (default) | Morphs on pointer over and keyboard focus |
+| Continuously | Repeats the morph indefinitely |
+| Viewport | Morphs once when the icon scrolls into view |
+
+The block renders the `<svg-morph>` web component. It fetches the sprite itself and animates the path shape with GSAP's MorphSVG plugin. The view script is ~38 kB gzipped and is enqueued only on pages that use the block. With `prefers-reduced-motion: reduce`, the end icon is shown without a transition.
+
+Converting a morph to an SVG Icon keeps the start icon; converting an icon to a morph leaves the end icon unset.
+
 ## Honest limitations
 
 - Adding or editing icons means rebuilding the sprite file — typically with [svgforge](https://github.com/svgforge/svgforge/).
+- The SVG Morph block renders through JavaScript. Without it the element stays empty; the SVG Icon block needs no JavaScript.
 
 ## Requirements
 
@@ -47,7 +74,7 @@ WordPress 7.1 ships its own icon system (`wp_register_icon()`, `wp_get_icon()`).
 1. Upload the plugin folder to `/wp-content/plugins/` (or install the ZIP from a GitHub release)
 2. Activate the plugin
 3. Under **Settings → SVG Forge Icon Manager**, upload the `ico.svg` file containing `<symbol id="my-icon" viewBox="0 0 24 24">…</symbol>` elements (or configure another source, see below)
-4. In the editor, add the "SVG Icon" block and choose an icon
+4. In the editor, add the "SVG Icon" or "SVG Morph" block and choose icons
 
 Composer users should read [Composer installation](docs/composer-installation.md).
 
@@ -126,7 +153,7 @@ When enabled, `core/icon` is removed server-side in the backend (`unregister_blo
 
 ## Block settings in theme.json
 
-Colors follow the standard Gutenberg block color controls (`supports.color`, like the core Icon block): the icon is rendered with `fill: currentColor`, so the **Color** panel ("Text" – the icon color) recolors monochrome icons. Like the core Icon block, both **Color** and **Background** are applied to the SVG element itself, not to the block row. To disable the Color/Background panels for the block entirely, set it in your theme:
+Colors follow the standard Gutenberg block color controls (`supports.color`, like the core Icon block): the icon is rendered with `fill: currentColor`, so the **Color** panel ("Text" – the icon color) recolors monochrome icons. Like the core Icon block, both **Color** and **Background** are applied to the icon element itself — the `<svg>` in SVG Icon, the `<svg-morph>` host in SVG Morph — not to the block row. To disable the Color/Background panels for the blocks entirely, set it in your theme:
 
 ```json
 {
@@ -165,6 +192,8 @@ The **Size** is the standard Gutenberg Dimensions panel (`supports.dimensions.wi
 ```
 
 With presets the panel shows a slider that moves across the preset sizes (like the core Icon block). A toggle next to it switches to a custom value input with a slider, using the allowed units (`spacing.units`). `setting.dimensions.width: false` disables sizing entirely, so the block always renders at its default size.
+
+Both examples use `sf-icon-manager/svg-icon`; replace the block name with `sf-icon-manager/svg-morph` to apply the same settings to the morph block.
 
 ## Documentation
 

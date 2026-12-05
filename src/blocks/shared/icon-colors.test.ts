@@ -41,6 +41,13 @@ describe( 'symbolColorCount', () => {
 		expect( symbolColorCount( symbol ) ).toBe( 2 );
 	} );
 
+	it( 'ignores style declarations that are not fill, stroke or stop-color', () => {
+		const symbol = symbolOf(
+			'<symbol id="ic" viewBox="0 0 24 24"><path style="background-color:#204a87;fill:#729fcf"/></symbol>'
+		);
+		expect( symbolColorCount( symbol ) ).toBe( 1 );
+	} );
+
 	it( 'ignores var() references and the symbols own attributes', () => {
 		const symbol = symbolOf(
 			'<symbol id="ic" viewBox="0 0 24 24" fill="var(--wp--preset--color--x)"><path fill="#888a85"/></symbol>'

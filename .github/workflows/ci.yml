@@ -100,5 +100,5 @@ jobs:
             - name: Typecheck
               run: pnpm run typecheck
 
-            - name: Unit tests (Jest)
-              run: pnpm run test-unit-js
+            - name: Unit tests (Vitest)
+              run: pnpm run test:coverage

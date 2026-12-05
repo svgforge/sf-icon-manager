@@ -17,118 +17,38 @@ if (! defined('ABSPATH')) {
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 $symbol_id = isset($attributes['symbolId']) ? sanitize_key($attributes['symbolId']) : '';
-$url = isset($attributes['url']) ? esc_url($attributes['url']) : '';
-$label = isset($attributes['label']) ? $attributes['label'] : '';
-$rel = isset($attributes['rel']) ? $attributes['rel'] : '';
-$width = '';
-$dimensions_styles = isset($attributes['style']['dimensions']) && is_array($attributes['style']['dimensions'])
-    ? $attributes['style']['dimensions']
-    : [];
-
-if (isset($dimensions_styles['width']) && $dimensions_styles['width'] !== '') {
-    $width = sfim_resolve_dimension(sanitize_text_field((string) $dimensions_styles['width']));
-}
-
-// Legacy fallback for blocks saved before the standard Dimensions support:
-// width/height were stored as block attributes.
-if ($width === '') {
-    $width = isset($attributes['width']) ? sanitize_text_field((string) $attributes['width']) : '';
-}
-if ($width === '') {
-    $width = '48px';
-}
-
-$height = isset($attributes['height']) ? sanitize_text_field((string) $attributes['height']) : '';
-if ($height === '') {
-    // The icon is square by default, like the core Icon block.
-    $height = $width;
-}
-$opens_in_new_tab = ! empty($attributes['opensInNewTab']);
 
 if ($symbol_id === '') {
     echo '<div class="svg-icon__placeholder">' . esc_html__('Select symbol …', 'sf-icon-manager') . '</div>';
     return '';
 }
 
+$dimensions = sfim_block_dimensions($attributes);
+$appearance = sfim_block_appearance($attributes);
+
 // Sprite href: short URL, filter, upload or fallback (sfim_get_icon_href()).
 $svg_href = function_exists('sfim_get_icon_href')
     ? esc_url(sfim_get_icon_href($symbol_id))
     : esc_url(plugins_url('sprite.svg', dirname(__DIR__, 3) . '/sf-icon-manager.php') . '#' . $symbol_id);
 
-$style = '';
-$style .= 'width:' . esc_attr($width) . ';height:' . esc_attr($height) . ';';
+$style = 'width:' . esc_attr($dimensions['width']) . ';height:' . esc_attr($dimensions['height']) . ';';
+$style .= $appearance['style'];
 
 $svg_classes = ['svg-icon__svg'];
-
-$color = isset($attributes['style']['color']) && is_array($attributes['style']['color'])
-    ? $attributes['style']['color']
-    : [];
-
-$text_color = isset($color['text'])
-    ? (string) $color['text']
-    : (isset($attributes['textColor']) ? (string) $attributes['textColor'] : '');
-
-$background_color = isset($color['background'])
-    ? (string) $color['background']
-    : (isset($attributes['backgroundColor']) ? (string) $attributes['backgroundColor'] : '');
-
-if ($text_color !== '') {
-    $style .= 'color:' . esc_attr(sfim_resolve_color($text_color)) . ';';
+if ($appearance['has_text_color']) {
     $svg_classes[] = 'has-text-color';
 }
-
-if ($background_color !== '') {
-    $style .= 'background-color:' . esc_attr(sfim_resolve_color($background_color)) . ';';
+if ($appearance['has_background']) {
     $svg_classes[] = 'has-background';
 }
 
-// Spacing padding is applied to the SVG itself (like the core Icon block), so
-// the background covers the padded area; the block wrapper never gets padding.
-$padding = isset($attributes['style']['spacing']['padding']) && is_array($attributes['style']['spacing']['padding'])
-    ? $attributes['style']['spacing']['padding']
-    : [];
+$url = isset($attributes['url']) ? esc_url($attributes['url']) : '';
+$label = isset($attributes['label']) ? (string) $attributes['label'] : '';
 
-foreach (['top', 'right', 'bottom', 'left'] as $side) {
-    if (isset($padding[$side]) && $padding[$side] !== '') {
-        $style .= 'padding-' . $side . ':' . esc_attr(sfim_resolve_spacing((string) $padding[$side])) . ';';
-    }
-}
+$svg = '<svg' . sfim_icon_aria_attrs($url !== '', $label) . ' focusable="false"'
+    . ' class="' . esc_attr(implode(' ', $svg_classes)) . '"'
+    . ' style="' . $style . '">'
+    . '<use href="' . $svg_href . '"></use></svg>';
 
-$style_attr = $style !== '' ? ' style="' . $style . '"' : '';
-$svg_class_attr = ' class="' . esc_attr(implode(' ', $svg_classes)) . '"';
-
-// Accessibility: linked → SVG hidden, aria-label on the link.
-// Otherwise aria-label on the SVG, otherwise aria-hidden.
-$svg_aria = $url !== ''
-    ? ' aria-hidden="true"'
-    : ($label !== '' ? ' aria-label="' . esc_attr($label) . '"' : ' aria-hidden="true"');
-
-$svg = '<svg' . $svg_aria . ' focusable="false"' . $svg_class_attr . $style_attr . '><use href="' . $svg_href . '"></use></svg>';
-
-if ($url !== '') {
-    $aria = $label !== '' ? ' aria-label="' . esc_attr($label) . '"' : '';
-    $computed_rel = $rel;
-    if ($opens_in_new_tab) {
-        $parts = preg_split('/\s+/', (string) $computed_rel, -1, PREG_SPLIT_NO_EMPTY);
-        $parts[] = 'noopener';
-        $parts[] = 'noreferrer';
-        $computed_rel = implode(' ', array_unique($parts));
-    }
-    $rel_attr = trim((string) $computed_rel) !== '' ? ' rel="' . esc_attr(trim((string) $computed_rel)) . '"' : '';
-    $target = $opens_in_new_tab ? ' target="_blank"' : '';
-    $wrapper = get_block_wrapper_attributes(['class' => 'svg-icon']);
-
-    echo wp_kses(
-        '<a ' . $wrapper . ' href="' . $url . '"' . $target . $rel_attr . $aria . '>' . $svg . '</a>',
-        sfim_allowed_svg_kses(),
-    );
-    return '';
-}
-
-$wrapper = get_block_wrapper_attributes(['class' => 'svg-icon']);
-
-echo wp_kses(
-    '<div ' . $wrapper . '>' . $svg . '</div>',
-    sfim_allowed_svg_kses(),
-);
+echo sfim_block_link_markup($attributes, $svg, 'svg-icon', sfim_allowed_svg_kses());
 return '';

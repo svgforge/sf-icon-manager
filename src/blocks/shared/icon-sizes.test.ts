@@ -68,6 +68,14 @@ describe( 'toDimensionPresetEntries', () => {
 		expect( presets ).toEqual( [ { name: 'L', slug: 'l', size: '64px' } ] );
 	} );
 
+	it( 'drops origin keys that are not lists', () => {
+		const presets = toDimensionPresetEntries( {
+			custom: 'junk',
+			theme: [ { name: 'L', slug: 'l', size: '64px' } ],
+		} );
+		expect( presets ).toEqual( [ { name: 'L', slug: 'l', size: '64px' } ] );
+	} );
+
 	it( 'returns an empty list for empty origin-keyed objects', () => {
 		expect(
 			toDimensionPresetEntries( { default: [], theme: [], custom: [] } )

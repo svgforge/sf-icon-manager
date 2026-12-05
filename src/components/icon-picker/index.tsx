@@ -18,7 +18,7 @@ import {
 import {
 	parseSymbols,
 	type SpriteSymbol,
-} from '../../blocks/svg-icon/icon-colors';
+} from '../../blocks/shared/icon-colors';
 import './icon-picker.css';
 
 export type { SpriteSymbol };

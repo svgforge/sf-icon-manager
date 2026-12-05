@@ -257,6 +257,152 @@ function sfim_resolve_spacing(string $value): string
 }
 
 /**
+ * Resolves the width and height an icon block renders with.
+ *
+ * Prefers the standard Dimensions width, falls back to the legacy width
+ * attribute and then to a square 48px icon.
+ *
+ * @param array $attributes Block attributes.
+ * @return array{width: string, height: string}
+ */
+function sfim_block_dimensions(array $attributes): array
+{
+    $dimensions = isset($attributes['style']['dimensions']) && is_array($attributes['style']['dimensions'])
+        ? $attributes['style']['dimensions']
+        : [];
+
+    $width = '';
+    if (isset($dimensions['width']) && $dimensions['width'] !== '') {
+        $width = sfim_resolve_dimension(sanitize_text_field((string) $dimensions['width']));
+    }
+
+    // Legacy fallback for blocks saved before the standard Dimensions support.
+    if ($width === '') {
+        $width = isset($attributes['width']) ? sanitize_text_field((string) $attributes['width']) : '';
+    }
+    if ($width === '') {
+        $width = '48px';
+    }
+
+    $height = isset($attributes['height']) ? sanitize_text_field((string) $attributes['height']) : '';
+
+    return [
+        'width'  => $width,
+        'height' => $height !== '' ? $height : $width,
+    ];
+}
+
+/**
+ * Builds the color and padding declarations for an icon block.
+ *
+ * Reports whether a text or background color is set so the caller can add the
+ * matching `has-*` classes.
+ *
+ * @param array $attributes Block attributes.
+ * @return array{style: string, has_text_color: bool, has_background: bool}
+ */
+function sfim_block_appearance(array $attributes): array
+{
+    $color = isset($attributes['style']['color']) && is_array($attributes['style']['color'])
+        ? $attributes['style']['color']
+        : [];
+
+    $text_color = isset($color['text'])
+        ? (string) $color['text']
+        : (isset($attributes['textColor']) ? (string) $attributes['textColor'] : '');
+
+    $background_color = isset($color['background'])
+        ? (string) $color['background']
+        : (isset($attributes['backgroundColor']) ? (string) $attributes['backgroundColor'] : '');
+
+    $style = '';
+
+    if ($text_color !== '') {
+        $style .= 'color:' . esc_attr(sfim_resolve_color($text_color)) . ';';
+    }
+
+    if ($background_color !== '') {
+        $style .= 'background-color:' . esc_attr(sfim_resolve_color($background_color)) . ';';
+    }
+
+    $padding = isset($attributes['style']['spacing']['padding']) && is_array($attributes['style']['spacing']['padding'])
+        ? $attributes['style']['spacing']['padding']
+        : [];
+
+    foreach (['top', 'right', 'bottom', 'left'] as $side) {
+        if (isset($padding[$side]) && $padding[$side] !== '') {
+            $style .= 'padding-' . $side . ':' . esc_attr(sfim_resolve_spacing((string) $padding[$side])) . ';';
+        }
+    }
+
+    return [
+        'style'          => $style,
+        'has_text_color' => $text_color !== '',
+        'has_background' => $background_color !== '',
+    ];
+}
+
+/**
+ * Returns the accessibility attributes for the icon markup itself.
+ *
+ * Linked icons hide the icon and put the label on the link. Unlinked icons
+ * carry the label as an image role, or are hidden when they have none.
+ *
+ * @param bool   $linked Whether the icon is wrapped in a link.
+ * @param string $label  Accessible label.
+ * @return string
+ */
+function sfim_icon_aria_attrs(bool $linked, string $label): string
+{
+    if ($linked || $label === '') {
+        return ' aria-hidden="true"';
+    }
+
+    return ' role="img" aria-label="' . esc_attr($label) . '"';
+}
+
+/**
+ * Renders the block wrapper around icon markup, linked when the block has a URL.
+ *
+ * The link always gets noopener/noreferrer when it opens in a new tab.
+ *
+ * @param array  $attributes Block attributes.
+ * @param string $inner      Icon markup.
+ * @param string $class      Block wrapper class.
+ * @param array  $allowed    kses allowlist for the markup.
+ * @return string
+ */
+function sfim_block_link_markup(array $attributes, string $inner, string $class, array $allowed): string
+{
+    $url = isset($attributes['url']) ? esc_url($attributes['url']) : '';
+    $label = isset($attributes['label']) ? (string) $attributes['label'] : '';
+    $rel = isset($attributes['rel']) ? (string) $attributes['rel'] : '';
+    $opens_in_new_tab = ! empty($attributes['opensInNewTab']);
+    $wrapper = get_block_wrapper_attributes(['class' => $class]);
+
+    if ($url === '') {
+        return wp_kses('<div ' . $wrapper . '>' . $inner . '</div>', $allowed);
+    }
+
+    $computed_rel = $rel;
+    if ($opens_in_new_tab) {
+        $parts = preg_split('/\s+/', $rel, -1, PREG_SPLIT_NO_EMPTY);
+        $parts[] = 'noopener';
+        $parts[] = 'noreferrer';
+        $computed_rel = implode(' ', array_unique($parts));
+    }
+
+    $rel_attr = trim($computed_rel) !== '' ? ' rel="' . esc_attr(trim($computed_rel)) . '"' : '';
+    $target = $opens_in_new_tab ? ' target="_blank"' : '';
+    $aria = $label !== '' ? ' aria-label="' . esc_attr($label) . '"' : '';
+
+    return wp_kses(
+        '<a ' . $wrapper . ' href="' . $url . '"' . $target . $rel_attr . $aria . '>' . $inner . '</a>',
+        $allowed,
+    );
+}
+
+/**
  * Registers every block from its block.json in /build/blocks.
  *
  * Each block lives in its own folder under src/blocks/<slug>/, and the build
